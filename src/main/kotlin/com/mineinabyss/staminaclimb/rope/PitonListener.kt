@@ -15,7 +15,10 @@ import com.mineinabyss.staminaclimb.modules.ropeConfig
 import com.mineinabyss.staminaclimb.modules.stamina
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent
 import kotlinx.coroutines.delay
+import net.minecraft.world.item.BucketItem
 import org.bukkit.Bukkit
+import org.bukkit.block.data.Directional
+import org.bukkit.craftbukkit.inventory.CraftItemType
 import org.bukkit.entity.FishHook
 import org.bukkit.entity.ItemDisplay
 import org.bukkit.entity.Player
@@ -27,6 +30,7 @@ import org.bukkit.event.block.*
 import org.bukkit.event.entity.EntityChangeBlockEvent
 import org.bukkit.event.entity.EntityExplodeEvent
 import org.bukkit.event.entity.ProjectileLaunchEvent
+import org.bukkit.event.player.PlayerBucketEmptyEvent
 import org.bukkit.event.player.PlayerInteractAtEntityEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.inventory.EquipmentSlot
@@ -125,6 +129,23 @@ object PitonListener : Listener {
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     fun BlockPlaceEvent.onPlaceInRopePath() {
         if (PitonParts.isRopePath(block)) isCancelled = true
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    fun PlayerBucketEmptyEvent.onEmptyInRopePath() {
+        if (PitonParts.isRopePath(block)) isCancelled = true
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    fun BlockFromToEvent.onFlowIntoRopePath() {
+        if (PitonParts.isRopePath(toBlock)) isCancelled = true
+    }
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    fun BlockDispenseEvent.onDispenseIntoRopePath() {
+        if (CraftItemType.bukkitToMinecraft(item.type) !is BucketItem) return
+        val facing = (block.blockData as? Directional)?.facing ?: return
+        if (PitonParts.isRopePath(block.getRelative(facing))) isCancelled = true
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

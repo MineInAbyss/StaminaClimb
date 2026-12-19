@@ -172,7 +172,8 @@ object Pitons {
                 region?.contains(probe.toVector()) != false -> probe
                 else -> below?.toTarget(probe)?.takeIf { below.target.contains(it.toVector()) } ?: return length
             }
-            if (at.block.hasCollision) return length
+            val block = at.block
+            if (block.hasCollision || block.isLiquid) return length
             length++
             probe.subtract(0.0, 1.0, 0.0)
         }
