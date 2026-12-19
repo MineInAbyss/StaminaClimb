@@ -119,12 +119,7 @@ class Climber(
             }
 
             val target = length + slideSpeed
-            if (target >= maxLength) {
-                val momentum = vel.clone().setY(-slideSpeed)
-                RopeClimb.exit(player)
-                player.velocity = momentum
-                return false
-            }
+            if (target >= maxLength) return letGo(player, vel.clone().setY(-slideSpeed))
             if (player.collidesAt(anchor.clone().add(dir.clone().multiply(target)))) {
                 slideSpeed = 0.0
                 return true
@@ -162,6 +157,7 @@ class Climber(
                 RopeClimb.exit(player)
                 return false
             }
+            target >= maxLength -> return letGo(player, vel.clone().setY(-delta))
             blocked -> return true
         }
 
@@ -169,6 +165,12 @@ class Climber(
         if (fast) player.removeStamina((ropeConfig.fastClimbStaminaPerBlock * abs(target - length)).toFloat())
         setLength(player, target)
         return true
+    }
+
+    private fun letGo(player: Player, momentum: Vector): Boolean {
+        RopeClimb.exit(player)
+        player.velocity = momentum
+        return false
     }
 
     /** Double tapping jump or sneak and holding it climbs fast, for players whose sprint is a double tapped walk rather than a key */
